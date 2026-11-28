@@ -1,15 +1,15 @@
 # Intervention tests: shared reporting format
 
-**Status (2026-11-26): a draft for discussion
+**Status (2026-11-28): a draft for discussion
 ([physicalreasoning/forward#5](https://github.com/physicalreasoning/forward/issues/5)), not
 frozen, and not part of either test's freeze.** It proposes one reporting format for every intervention test that answers forward#5,
 so that their results read side by side. Two repos would use it:
 
 - [evm-intervene](https://github.com/physicalreasoning/evm-intervene): markets, Uniswap V3 with
   Aave liquidations. It has results, in `results/mainnet_intervention_results.json`.
-- physical-intervene (this repo): planar pushing in MuJoCo. Its design is frozen (freeze 1,
-  `frozen/design.json`) after a smoke test with stand-in models; no model has been trained on its
-  training split yet, so it has no results. Its design does not depend on this draft: its result
+- physical-intervene (this repo): planar pushing in MuJoCo. It has results, in
+  `results/intervention_results.json` (scored after freeze 2; report in
+  `results/scoring/REPORT_scoring.md`). Its design does not depend on this draft: its result
   layout is defined by `src/physical_intervene/results_format.py`, which follows this format.
 
 Today the format is what evm-intervene's `scripts/run_experiment.py` writes. This draft writes
