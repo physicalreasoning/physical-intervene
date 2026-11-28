@@ -16,6 +16,11 @@ differ by 1.5% to 5.5%, below the 20% G1 requires); positive control not passed 
 controls clean; G2 *refuted* (Spearman ρ 0.88). The report gives each reading in full, with its
 caveats.
 
+The result is compared with evm-intervene's, through the shared reporting format, in
+[results/comparison/REPORT_comparison.md](results/comparison/REPORT_comparison.md). Secondary
+analyses not in the result (rollouts, closed-loop planning and others) are listed in the scoring
+report; they come next, each in its own file.
+
 ## Task 1: planar pushing
 
 A round pusher pushes a box on a table in MuJoCo. The simulator state can be saved,
@@ -67,6 +72,7 @@ design.
 | `results/pilot/`, `results/training/` | the pilot's settings and confirmation; V\*, D_obs and p; each with its report |
 | `results/intervention_results.json` | the result, written by `scripts/score.py`; `results/test_replay.json` is the test states' replay check |
 | `results/scoring/` | the scoring report: freeze 2, test states, readings, controls, compute |
+| `results/comparison/` | this result compared with evm-intervene's, through the shared reporting format |
 | `scripts/phase0_env.py` | Phase 0: smoke data and the environment checks (simulator only) |
 | `scripts/phase0_training.py` | Phase 0: the training-side checks (data, wiring, learning, compute); needs the `models` extra |
 | `scripts/phase0_model_exploration.py` | Phase 0 exploration: candidates for the model with a different objective (rssm with DreamerV3's KL terms, a Gaussian NLL network, `mlp-ms`), compared on smoke data |
