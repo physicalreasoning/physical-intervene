@@ -5,8 +5,21 @@ An intervention test for learned world models, the physical counterpart of
 [physicalreasoning/forward#5](https://github.com/physicalreasoning/forward/issues/5): do world
 models with matched validation loss predict the same outcome under an action they were not shown?
 
-**Status: design frozen at freeze 1** (`frozen/design.json`, posted on forward#5). Phase 0, the
-smoke test, is done (`results/phase0/`); no model has been trained on the training split.
+**Status: scored.** Every step is done: Phase 0 (`results/phase0/`), freeze 1
+(`frozen/design.json`), the pilot (`results/pilot/`), training (`results/training/`), freeze 2
+(`frozen/models.json`), the test states and scoring. The result is
+`results/intervention_results.json`, described in `results/scoring/REPORT_scoring.md`; each freeze
+and the result are posted on forward#5.
+
+Readings: G0 valid; G1 *pass*, on the three pairs with `contact_wm` (the general-purpose models
+differ by 1.5% to 5.5%, below the 20% G1 requires); positive control not passed (4.7%); negative
+controls clean; G2 *refuted* (Spearman ρ 0.88). The report gives each reading in full, with its
+caveats.
+
+The result is compared with evm-intervene's, through the shared reporting format, in
+[results/comparison/REPORT_comparison.md](results/comparison/REPORT_comparison.md). Secondary
+analyses not in the result (rollouts, closed-loop planning and others) are listed in the scoring
+report; they come next, each in its own file.
 
 ## Task 1: planar pushing
 
@@ -56,6 +69,10 @@ design.
 | `tests/` | unit tests |
 | `scripts/check_docs.py` | docs checks run in CI: relative links resolve, no em dashes |
 | `results/phase0/` | Phase 0 records, by milestone and attempt (see its README) |
+| `results/pilot/`, `results/training/` | the pilot's settings and confirmation; V\*, D_obs and p; each with its report |
+| `results/intervention_results.json` | the result, written by `scripts/score.py`; `results/test_replay.json` is the test states' replay check |
+| `results/scoring/` | the scoring report: freeze 2, test states, readings, controls, compute |
+| `results/comparison/` | this result compared with evm-intervene's, through the shared reporting format |
 | `scripts/phase0_env.py` | Phase 0: smoke data and the environment checks (simulator only) |
 | `scripts/phase0_training.py` | Phase 0: the training-side checks (data, wiring, learning, compute); needs the `models` extra |
 | `scripts/phase0_model_exploration.py` | Phase 0 exploration: candidates for the model with a different objective (rssm with DreamerV3's KL terms, a Gaussian NLL network, `mlp-ms`), compared on smoke data |
@@ -86,7 +103,7 @@ python scripts/rehearse_scoring.py   # freeze 2, test states and scoring in a sc
 python scripts/freeze.py --stage 2
 img python scripts/make_data.py --split test_states                                        # image
 img python scripts/replay_check.py --check data/main/test_states.npz > results/test_replay.json   # image
-python scripts/score.py --replay results/test_replay.json
+OMP_NUM_THREADS=1 python scripts/score.py --replay results/test_replay.json --workers 14   # one torch thread per worker
 ```
 
 Amendments after freeze 1 are in `frozen/amendments/`, listed with their hashes in
