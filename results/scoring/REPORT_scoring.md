@@ -177,6 +177,25 @@ The positive control's relative gap (4.7%) is below the pilot's (9.8% observed, 
 The `gru` twin pair has an interval excluding zero and p 0.030, and the states-only interval also
 excludes zero, but its 1.5% is far from 20%, so it does not separate.
 
+## Secondary analyses
+
+DESIGN.md (*Secondary analyses*) lists analyses that are reported, not gated. In the result: the
+per-seed view with the Mann-Whitney test, the no-contact, graze and all-contact strata (with G1
+on all contact), G1 without the architecture that sets V\*, G2 over the general-purpose runs, and
+the gap along training.
+
+Not yet run, because `score.py` does not compute them:
+
+- E_int and corner error against the action's policy log-density, in deciles;
+- 10-step free-running rollouts under constant interventions;
+- G1 at the small and large widths, each with its own V\*;
+- closed-loop pushing to a goal with each model inside a sampling planner;
+- the replay check on a second machine of the same platform (G0.1, reported, not gated).
+
+Each will be written after the gates were computed, so it is reported as secondary and labelled as
+such, in its own file beside the result (the reporting format keeps extra analyses out of
+`intervention_results.json`).
+
 ## Compute
 
 | Step | Machine | Wall time |
