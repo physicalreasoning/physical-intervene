@@ -11,12 +11,12 @@ freeze 2 hashes them there). Every number below comes from validation loss and t
 
 | Issue | Status | What it would affect |
 | --- | --- | --- |
-| The scorer reports `met_plateau_criterion` as `null` for every run whose budget is not a multiple of 1,000 updates (`mlp`, `mlp-ms`, `contact_wm`, their twins, `blind`, `mlp-shortcut`): it tests the criterion only at the last checkpoint, which is not a tested point for those budgets | amendment `2026-11-27.md` written and committed on its own branch; not yet merged or posted on forward#5. The training machine's checkout must include it before freeze 2 | that one field of the result; no gate, reading, matching step or exclusion reads it, and no run is retrained |
+| The scorer reports `met_plateau_criterion` as `null` for every run whose budget is not a multiple of 1,000 updates (`mlp`, `mlp-ms`, `contact_wm`, their twins, `blind`, `mlp-shortcut`): it tests the criterion only at the last checkpoint, which is not a tested point for those budgets | amendment `2026-11-27.md` written and committed on its own branch; not yet merged or posted on forward#5. The training machine's checkout must include it before freeze 2. *Later:* merged and posted before freeze 2, which ran with all four amendments (scoring report) | that one field of the result; no gate, reading, matching step or exclusion reads it, and no run is retrained |
 | 2 of 20 `mlp-shortcut` seeds (55, 143) never come within 5% of V\* (best L_obs +5.4%) | reported, as DESIGN.md (*Controls*) says: a miss is reported, not corrected | they are excluded at scoring; 18 seeds remain, above the 12 needed |
 | The positive control may not separate: at p = 0.4 the pilot's predicted relative gap was 18.5%, below G1's 20%, and `mlp-shortcut`'s extra L_obs is again 1.40 times p² · D_obs | accepted as written (DESIGN.md, *Controls*) | if it does not pass, a G1 *fail* reads *inconclusive: test not shown sensitive*; a G1 *pass* is unaffected |
 | 8 small-width runs never met the plateau criterion (`mlp` small and `gru` small, 4 of 5 each); the budget is set at medium width and shared across widths (*Pilot rule*, step 6) | reported | small runs enter only G2 and the secondary analyses, as points that may sit above their own floor |
 | Training used 295 CPU-hours against the expected 204; the large width cost 1.8 to 2.7 times its projection | reported; wall time 21.4 h, inside the expected 19 to 22 h | none on the design (the compute fallback was decided at the pilot) |
-| The checkpoints exist only on the training machine | open: where freeze 2 and scoring run | freeze 2 hashes the checkpoints where they are; moving them means checking every hash after the copy |
+| The checkpoints exist only on the training machine | open: where freeze 2 and scoring run. *Later:* freeze 2 and scoring ran on the training machine, where the checkpoints are (scoring report) | freeze 2 hashes the checkpoints where they are; moving them means checking every hash after the copy |
 | `ruff` cannot run on the training machine (the locked ruff 0.17.5 is a generic Linux binary, which NixOS does not start) | ruff was run on the Mac on the same commit | none: the training machine's checkout has no local change |
 
 ## Environment
@@ -114,7 +114,7 @@ freeze 2 from the matched checkpoints.
 | Main runs and controls, 220 runs | 21.4 h (2026-11-26 21:37 to 2026-11-27 18:59) | 294.9 (12.3 CPU-days of this machine's cores) |
 | p and 20 `mlp-shortcut` runs | 9 min (19:49 to 19:58) | 1.4 |
 
-Expected cost (bix ms per update at the chosen settings, times budget and runs; small and large
+Expected cost (the training machine's ms per update at the chosen settings, times budget and runs; small and large
 scaled as in the pilot report) against actual CPU-hours:
 
 | Architecture (with its controls) | Medium | Small | Large |

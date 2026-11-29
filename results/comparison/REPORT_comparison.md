@@ -98,7 +98,9 @@ checkpoints: 1,873% means the challenger's error is 19.7 times the reference's.
   is 12.8 to 14.0 times its own in evm-intervene and 8.2 to 9.0 times in physical-intervene.
 - **Pairs without the structured model.** evm-intervene's G1 compares each model with its anchor,
   `conservation_wm`, so pairs of two general-purpose models are not part of it. physical-intervene's
-  three such pairs differ by 1.5% to 5.5%: real by their intervals, but below the 20% G1 requires.
+  three such pairs differ by 1.5% to 5.5%, below the 20% G1 requires. Each interval excludes zero,
+  but the 1.5% (`gru` against `mlp`) is the size of the gap between `gru` and its own twin, so it
+  may be seed noise.
 
 ## G2: why the readings differ
 
@@ -138,8 +140,12 @@ The two tests use different controls.
 1. **Agreed:** at matched validation loss, a model with the right domain rules predicts unusual
    actions much better than general-purpose networks. Both tests find this, in two unrelated
    domains, with every interval excluding zero.
-2. **Agreed:** validation loss alone does not reveal that advantage; whether it *ranks* models
-   correctly depends on whether the structured model is also best on validation loss (G2).
+2. **Agreed at matched loss only:** at the matched checkpoint, validation loss does not reveal that
+   advantage, since both models have the same validation loss by construction. Fully trained, the
+   two tests differ: in physical-intervene `contact_wm` ends with about 8 times lower validation
+   loss than the other models as well as the lowest intervention error, so validation loss does
+   point to it; in evm-intervene `conservation_wm` has the highest validation loss. Whether
+   validation loss *ranks* models correctly depends on this (G2).
 3. **From physical-intervene only:** general-purpose architectures with different designs
    (`mlp`, `gru`, `mlp-ms`) barely differ under intervention at matched loss, so this test does
    not show matched validation loss hiding a large difference among them. evm-intervene's G1
