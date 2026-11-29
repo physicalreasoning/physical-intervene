@@ -17,9 +17,17 @@ controls clean; G2 *refuted* (Spearman ρ 0.88). The report gives each reading i
 caveats.
 
 The result is compared with evm-intervene's, through the shared reporting format, in
-[results/comparison/REPORT_comparison.md](results/comparison/REPORT_comparison.md). Secondary
-analyses not in the result (rollouts, closed-loop planning and others) are listed in the scoring
-report; they come next, each in its own file.
+[results/comparison/REPORT_comparison.md](results/comparison/REPORT_comparison.md).
+
+**Secondary analyses written after the gates were computed** (not gated, each in its own file under
+`results/secondary/`). Of the five planned that `score.py` does not compute, only one is done so far:
+G1 at the small and large widths
+([results/secondary/widths/REPORT_widths.md](results/secondary/widths/REPORT_widths.md)): at both
+widths the pairs with `contact_wm` meet G1's conditions (5 of 6 pairs, gaps 25% to 38%), and no
+general-purpose pair does; these widths have no control pairs. Not yet run: push error and corner
+error against the action's policy log-density, in deciles; 10-step rollouts under constant
+interventions; closed-loop planning; and the replay check on a second machine (no second machine
+is available).
 
 ## Task 1: planar pushing
 
