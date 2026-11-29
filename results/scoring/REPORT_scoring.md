@@ -12,7 +12,7 @@ re-thresholded or dropped.
 
 | Issue | Status | What it would affect |
 | --- | --- | --- |
-| `contact_wm`'s matched checkpoint is at 210 to 230 updates of its 136,500 (every seed, and its twin's): its validation loss falls through V\* almost at once, and its best L_obs (0.0077) is about 8 times below V\* (0.0649). The three pairs that pass G1 all compare this early `contact_wm` with general-purpose models trained for 10,000 to 68,000 updates | reported as the result has it; the matching rule is the frozen one (DESIGN.md, *Matching observational loss*) | how the G1 *pass* is read: the gap is not a learning-speed effect (`matched_only` false; the gap grows at best checkpoints and along training), but the matched `contact_wm` is a barely trained model |
+| `contact_wm`'s matched checkpoint is at 210 to 230 updates of its 136,500 (every seed, and its twin's): its validation loss falls through V\* almost at once, and its best L_obs (0.0077) is about 8 times below V\* (0.0649). The three pairs that pass G1 all compare this early `contact_wm` with general-purpose models trained for 10,000 to 68,000 updates | reported as the result has it; the matching rule is the frozen one (DESIGN.md, *Matching observational loss*) | how the G1 *pass* is read: the gap is not a learning-speed effect (`matched_only` false; the gap is larger at best checkpoints, and along training its interval excludes zero at every level, smallest at 1.5 × V\*), but the matched `contact_wm` is a barely trained model |
 | The positive control did not separate: `mlp-shortcut` is 4.7% worse than `mlp` on push interventions, with an interval excluding zero, below G1's 20% (pilot: 9.8% observed, 18.5% predicted) | reported, as DESIGN.md (*Controls*) says | a G1 *fail* would have read *inconclusive: test not shown sensitive*; the reading is *pass*, so it is unaffected. G1's ability to find a 20% gap between trained general-purpose models is not shown |
 | No pair of general-purpose models (`mlp`, `gru`, `mlp-ms`) meets G1's 20% threshold: their gaps are 1.5% to 5.5%, each with an interval excluding zero | reported | G1 passes on the `contact_wm` pairs only |
 | The first scoring attempt was stopped after 78 minutes and restarted with `OMP_NUM_THREADS=1`: `score.py` leaves torch at its default thread count (16 per worker on this machine), so 14 workers ran 224 threads on 32 and the load reached 195. It wrote nothing; the restart used the same command, code and inputs | done; every number here is from the second attempt | none on the readings. Floating-point sums may differ in the last digits from a run with 16 threads per worker. Any later scoring run on this machine should set `OMP_NUM_THREADS=1` |
@@ -101,8 +101,10 @@ As `score.py` wrote them (`primary.gates`):
 - **G1, pass.** At the same validation loss, the structured model `contact_wm` predicts what
   happens when the pusher is moved somewhere new much better than each general-purpose model: their
   push error is 41% to 48% higher than its. Among the general-purpose models the differences are
-  real but small (1.5% to 5.5%), below the 20% the design requires. In numbers: see the table below;
-  all six pairs pass the match screen; Holm over 6.
+  small (1.5% to 5.5%), below the 20% the design requires. The smallest, 1.5% between `mlp` and
+  `gru`, is the size of the gap between `gru` and its twin (see *Controls*), so it may be seed
+  noise; the 3.9% and 5.5% gaps with `mlp-ms` are larger than any twin gap. In numbers: see the
+  table below; all six pairs pass the match screen; Holm over 6.
 - **Positive control, not passed.** `mlp-shortcut`, built to ignore the action 40% of the time, is
   worse than `mlp` under intervention, but only by 4.7%, not the 20% G1 requires, so this control
   does not show G1 can detect a gap of that size. It would matter for a G1 *fail*; G1 passed.
@@ -134,6 +136,11 @@ Gap is challenger minus reference E_int in std-MSE; the reference has the lower 
   are 20% to 24%.
 - At best checkpoints `mlp-ms` has the higher push error against `mlp` and `gru` (negative gaps):
   the order of those two pairs reverses between V\* and full training.
+- "Along training" carries no information for the three pairs with `mlp-ms`. The reading compares
+  the gap at V\* with the gap at the pair's lowest level, V\*_pair if it is below V\*. `mlp-ms` sets
+  V\*, so for its pairs V\*_pair equals V\* and no lower level is tested: the reading compares V\*
+  with itself and says *persistent* whenever the gap at V\* excludes zero. For `mlp` and `gru`
+  against `mlp-ms` the best-checkpoint gap, which reverses sign, is the better guide.
 - Without the architecture that sets V\* (`mlp-ms` left out, V\* 0.0613, Holm over 3), the reading
   is also *pass*, on (`mlp`, `contact_wm`) and (`gru`, `contact_wm`).
 
@@ -174,6 +181,14 @@ report said.
 | `contact_wm-twin`, `contact_wm` | negative | yes (0.52%) | 0.0001 [−0.0035, 0.0037] | 0.03% | 0.96 | [−0.0005, 0.0007] | no |
 
 The positive control's relative gap (4.7%) is below the pilot's (9.8% observed, 18.5% predicted).
+
+Why it is smaller, from the result file (written after the gates were computed; not a gate, and it
+changes no reading): the two members are matched at very different stages of training. `mlp`
+reaches V\* early (10,000 to 13,000 updates), where its push error is still 0.384; `mlp-shortcut`
+barely reaches V\*, so its matched checkpoint is its best one, with push error 0.402. Against `mlp`
+at its own best checkpoint (0.339) the same `mlp-shortcut` is about 0.064 worse, about 19%, close
+to the pilot's predicted 18.5%. So the built-in flaw has about the expected size, and most of it is
+hidden by comparing it with a partly trained `mlp`. Even at 19% the pair would be below G1's 20%.
 The `gru` twin pair has an interval excluding zero and p 0.030, and the states-only interval also
 excludes zero, but its 1.5% is far from 20%, so it does not separate.
 
